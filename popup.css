@@ -1,0 +1,438 @@
+/* ============================================================
+   popup.css  ——  像素游戏风 (#4)
+   ============================================================ */
+
+/* ---------- 全局重置 ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #1a1c2c;
+  --panel:     #2b2d42;
+  --border:    #4a4e6a;
+  --txt:       #e8e8d8;
+  --dim:       #888a9a;
+  --slack-c:   #ff6b6b;
+  --learn-c:   #6bffb8;
+  --idk-c:     #aaaaaa;
+  --accent:    #ffe066;
+  --pixel-sz:  2px;                  /* 像素风描边单位 */
+  --font: 'Courier New', Courier, monospace;
+}
+
+html, body {
+  width: 340px;
+  min-height: 420px;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font);
+  font-size: 12px;
+  overflow-x: hidden;
+}
+
+/* ---------- 像素噪点背景 ---------- */
+#pixel-bg {
+  position: fixed; inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 4px 4px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- 布局 ---------- */
+#app {
+  position: relative;
+  z-index: 1;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#app.hidden { display: none; }
+#loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- 像素边框 mixin （复用） ---------- */
+.pixel-box {
+  border: var(--pixel-sz) solid var(--border);
+  box-shadow: var(--pixel-sz) var(--pixel-sz) 0 #000;
+  background: var(--panel);
+  padding: 8px 10px;
+}
+
+/* ---------- 顶栏 ---------- */
+#hdr {
+  composes: pixel-box;
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 #000;
+  background: var(--panel);
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#level-badge {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+#total-min {
+  font-size: 10px;
+  color: var(--dim);
+}
+
+/* ---------- 像素小人区 ---------- */
+#mascot-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 4px;
+}
+
+/* 像素小人 —— 纯 CSS box-shadow 绘制 */
+#mascot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  image-rendering: pixelated;
+  transform: scale(4);
+  transform-origin: top center;
+  margin-bottom: 28px;
+}
+
+/* LV1-LV2: 呆坐 */
+.mascot-idle {
+  background: #e8c87c;   /* 头 */
+  box-shadow:
+    /* 左眼 右眼 */
+    -2px 2px 0 #222, 2px 2px 0 #222,
+    /* 身体 */
+    0 6px 0 #a07840, -2px 6px 0 #a07840, 2px 6px 0 #a07840,
+    /* 腿 */
+    -2px 10px 0 #6a5030, 2px 10px 0 #6a5030,
+    /* 手 */
+    -4px 6px 0 #e8c87c, 4px 6px 0 #e8c87c;
+}
+
+/* LV3-LV4: 躺平 */
+.mascot-lying {
+  background: transparent;
+  box-shadow:
+    /* 头横躺 */
+    -8px 2px 0 #e8c87c, -6px 2px 0 #e8c87c, -4px 2px 0 #e8c87c,
+    -8px 0 0 #e8c87c, -6px 0 0 #e8c87c,
+    /* 眼睛 x x */
+    -7px 0 0 #222, -5px 0 0 #222,
+    /* 身体 */
+    -2px 2px 0 #a07840, 0 2px 0 #a07840, 2px 2px 0 #a07840,
+    4px 2px 0 #a07840, 6px 2px 0 #a07840,
+    /* 腿 */
+    6px 0 0 #6a5030, 8px 0 0 #6a5030,
+    6px 4px 0 #6a5030, 8px 4px 0 #6a5030;
+}
+
+/* LV5-LV6: 大字形瘫倒 */
+.mascot-splat {
+  background: #e8c87c;
+  box-shadow:
+    -2px 0 0 #e8c87c, 2px 0 0 #e8c87c,
+    -2px 2px 0 #222, 2px 2px 0 #222,
+    0 4px 0 #a07840,
+    -4px 4px 0 #a07840, 4px 4px 0 #a07840,
+    -6px 2px 0 #e8c87c, 6px 2px 0 #e8c87c,
+    -2px 8px 0 #6a5030, 2px 8px 0 #6a5030,
+    -4px 10px 0 #6a5030, 4px 10px 0 #6a5030;
+}
+
+/* LV7: 发光闪烁彩虹王者 */
+.mascot-rainbow {
+  background: #ff6b6b;
+  animation: rainbow-glow 0.6s infinite alternate;
+  box-shadow:
+    -2px 0 0 #ffe066, 2px 0 0 #6bffb8,
+    -2px 2px 0 #ff6b6b, 2px 2px 0 #b86fff,
+    0 4px 0 #ffe066,
+    -4px 4px 0 #6bffb8, 4px 4px 0 #ff6b6b,
+    -6px 2px 0 #b86fff, 6px 2px 0 #ffe066,
+    -2px 8px 0 #ff6b6b, 2px 8px 0 #6bffb8,
+    -4px 10px 0 #ffe066, 4px 10px 0 #b86fff;
+}
+@keyframes rainbow-glow {
+  from { filter: hue-rotate(0deg) brightness(1.2); }
+  to   { filter: hue-rotate(60deg) brightness(1.6); }
+}
+
+#rank-name {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ---------- HP 条 ---------- */
+#hp-section {
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 #000;
+  background: var(--panel);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hp-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hp-label {
+  width: 14px;
+  text-align: center;
+  font-weight: bold;
+}
+.slack-label { color: var(--slack-c); }
+.learn-label { color: var(--learn-c); }
+.idk-label   { color: var(--idk-c); }
+
+.hp-bar-wrap {
+  flex: 1;
+  height: 10px;
+  background: rgba(0,0,0,.5);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.hp-bar {
+  height: 100%;
+  width: 0%;
+  transition: width .4s steps(10);
+  image-rendering: pixelated;
+}
+.slack-bar { background: var(--slack-c); }
+.learn-bar { background: var(--learn-c); }
+.idk-bar   { background: var(--idk-c); }
+
+.hp-num {
+  width: 28px;
+  text-align: right;
+  font-size: 10px;
+  color: var(--dim);
+}
+
+/* ---------- 时间轴 ---------- */
+#timeline-section {
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 #000;
+  background: var(--panel);
+  padding: 8px 10px;
+}
+.section-title {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+#timeline-grid {
+  display: flex;
+  gap: 1px;
+  flex-wrap: wrap;
+}
+.tl-cell {
+  width: 8px;
+  height: 8px;
+  image-rendering: pixelated;
+}
+.tl-slack { background: var(--slack-c); }
+.tl-learn { background: var(--learn-c); }
+.tl-idk   { background: var(--dim); }
+.tl-empty { background: rgba(255,255,255,.06); }
+
+.timeline-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--dim);
+}
+.leg-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  image-rendering: pixelated;
+}
+.slack-dot { background: var(--slack-c); }
+.learn-dot { background: var(--learn-c); }
+.idk-dot   { background: var(--dim); }
+
+/* ---------- 记录列表 ---------- */
+#records-section {
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 #000;
+  background: var(--panel);
+  padding: 8px 10px;
+}
+#record-list {
+  list-style: none;
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#record-list::-webkit-scrollbar { width: 4px; }
+#record-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,.3);
+}
+.rec-type {
+  width: 8px; height: 8px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+.rec-slack { background: var(--slack-c); }
+.rec-learn { background: var(--learn-c); }
+.rec-idk   { background: var(--dim); }
+
+.rec-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+.rec-dur {
+  font-size: 10px;
+  color: var(--dim);
+  flex-shrink: 0;
+}
+.correct-btn {
+  background: none;
+  border: 1px solid var(--dim);
+  color: var(--dim);
+  font-size: 9px;
+  cursor: pointer;
+  padding: 1px 3px;
+  font-family: var(--font);
+  line-height: 1;
+  flex-shrink: 0;
+}
+.correct-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 设置 ---------- */
+#settings-section {
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 #000;
+  background: var(--panel);
+  padding: 8px 10px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.setting-row label { font-size: 10px; color: var(--dim); }
+.setting-row input {
+  width: 56px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--txt);
+  font-family: var(--font);
+  font-size: 11px;
+  padding: 2px 4px;
+  text-align: right;
+}
+
+/* ---------- 像素按钮 ---------- */
+.pixel-btn {
+  background: var(--accent);
+  border: none;
+  border-bottom: 3px solid #b8902a;
+  color: #1a1c2c;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 10px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  image-rendering: pixelated;
+}
+.pixel-btn:active { border-bottom-width: 1px; transform: translateY(2px); }
+.grey-btn { background: var(--dim); border-bottom-color: #555; color: #1a1c2c; }
+
+/* ---------- 修正弹窗 ---------- */
+#correct-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+#correct-modal.hidden { display: none; }
+#correct-box {
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  box-shadow: 4px 4px 0 #000;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 180px;
+}
+#correct-title {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+/* ---------- 升级/降级动画层 ---------- */
+#anim-layer {
+  position: fixed; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  pointer-events: none;
+}
+#anim-layer.hidden { display: none; }
+#anim-text {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--accent);
+  text-shadow: 2px 2px 0 #000;
+  animation: rank-pop .5s cubic-bezier(.36,1.56,.64,1) both;
+  letter-spacing: 2px;
+}
+@keyframes rank-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- 彩虹边框（LV7） ---------- */
+.rainbow-border {
+  animation: border-rainbow 1s linear infinite;
+}
+@keyframes border-rainbow {
+  0%   { border-color: #ff6b6b; }
+  25%  { border-color: #ffe066; }
+  50%  { border-color: #6bffb8; }
+  75%  { border-color: #b86fff; }
+  100% { border-color: #ff6b6b; }
+}

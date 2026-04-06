@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摆了</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+<!-- ===== 像素噪点背景 ===== -->
+<div id="pixel-bg"></div>
+
+<!-- ===== 主面板 ===== -->
+<div id="app" class="hidden">
+
+  <!-- 顶栏：当前等级名 + 总摆烂分钟 -->
+  <header id="hdr">
+    <div id="level-badge"></div>
+    <div id="total-min"></div>
+  </header>
+
+  <!-- 像素小人区 -->
+  <section id="mascot-zone">
+    <div id="mascot" class="mascot-idle"></div>
+    <div id="rank-name"></div>
+  </section>
+
+  <!-- 今日 HP 条 -->
+  <section id="hp-section">
+    <div class="hp-row">
+      <span class="hp-label slack-label">摆</span>
+      <div class="hp-bar-wrap">
+        <div id="bar-slack" class="hp-bar slack-bar"></div>
+      </div>
+      <span id="num-slack" class="hp-num">0</span>
+    </div>
+    <div class="hp-row">
+      <span class="hp-label learn-label">学</span>
+      <div class="hp-bar-wrap">
+        <div id="bar-learn" class="hp-bar learn-bar"></div>
+      </div>
+      <span id="num-learn" class="hp-num">0</span>
+    </div>
+    <div class="hp-row">
+      <span class="hp-label idk-label">?</span>
+      <div class="hp-bar-wrap">
+        <div id="bar-idk" class="hp-bar idk-bar"></div>
+      </div>
+      <span id="num-idk" class="hp-num">0</span>
+    </div>
+  </section>
+
+  <!-- 像素时间轴（今日 24h） -->
+  <section id="timeline-section">
+    <div class="section-title">今日时间轴</div>
+    <div id="timeline-grid"></div>
+    <div class="timeline-legend">
+      <span class="leg-dot slack-dot"></span>摆
+      <span class="leg-dot learn-dot"></span>学
+      <span class="leg-dot idk-dot"></span>?
+    </div>
+  </section>
+
+  <!-- 记录列表 -->
+  <section id="records-section">
+    <div class="section-title">今日记录</div>
+    <ul id="record-list"></ul>
+  </section>
+
+  <!-- 设置 -->
+  <section id="settings-section">
+    <div class="section-title">设置</div>
+    <div class="setting-row">
+      <label for="notify-threshold">摆烂预警 (分钟)</label>
+      <input id="notify-threshold" type="number" min="5" max="999" />
+    </div>
+    <button id="save-settings" class="pixel-btn">保存</button>
+  </section>
+
+</div>
+
+<!-- 加载中 -->
+<div id="loading">loading…</div>
+
+<!-- 修正弹窗 -->
+<div id="correct-modal" class="hidden">
+  <div id="correct-box">
+    <div id="correct-title">这段时间其实是？</div>
+    <button class="pixel-btn" id="correct-learn">学习</button>
+    <button class="pixel-btn" id="correct-slack">摆烂</button>
+    <button class="pixel-btn grey-btn" id="correct-cancel">取消</button>
+  </div>
+</div>
+
+<!-- 升级/降级动画层 -->
+<div id="anim-layer" class="hidden">
+  <div id="anim-text"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
